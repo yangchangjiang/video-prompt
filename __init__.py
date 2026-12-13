@@ -169,6 +169,31 @@ def generate(topic: str, style: str | None = None, camera: str | None = None,
     return "\n".join(lines)
 
 
+def _md_to_text(md: str) -> str:
+    """把 markdown 报告转成聊天友好的纯文本 (斜杠命令直出场景)。"""
+    out = []
+    in_code = False
+    for line in md.splitlines():
+        if line.strip().startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code:
+            out.append("  " + line)
+            continue
+        line = line.replace("**", "").replace("`", "")
+        if line.startswith("## "):
+            out.append("◆ " + line[3:])
+        elif line.startswith("### "):
+            out.append("▸ " + line[4:])
+        elif line.strip() == "---":
+            out.append("─" * 20)
+        elif line.startswith("· ") or line.startswith("- "):
+            out.append("• " + line[2:])
+        else:
+            out.append(line)
+    return "\n".join(out).strip()
+
+
 def _handle_vp(raw_args: str) -> str:
     """/vp 斜杠命令: 输入主题直接出提示词包, 不走模型判断。"""
     args = raw_args.strip()
@@ -191,7 +216,7 @@ def _handle_vp(raw_args: str) -> str:
     topic = re.sub(r"\s+", " ", topic)
     if not topic:
         return "❌ 没看懂主题。用法: /vp <画面主题> [竖屏|横屏] [风格词]"
-    return generate(topic, style=style, aspect=aspect, variants=2)
+    return _md_to_text(generate(topic, style=style, aspect=aspect, variants=2))
 
 
 def register(ctx: Any) -> None:
