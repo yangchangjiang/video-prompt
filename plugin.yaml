@@ -1,0 +1,17 @@
+name: video-prompt
+label: 视频提示词 (Video Prompt)
+kind: tools
+version: 0.1.0
+manifest_version: 2
+api_version: 1
+description: >
+  为 AI 视频生成模型(即梦/可灵/Sora/Veo/Runway)生成专业级视频提示词:
+  主提示词(中英双语)、负向提示词、镜头/光线/风格参数与画幅时长建议, 附多个变体。
+  纯 Python 标准库, 零依赖。
+author: yangchangjiang
+license: MIT
+homepage: https://github.com/yangchangjiang/video-prompt
+tags: [video, prompt, ai-video, sora, seedance, kling, chinese, creative]
+requires_hermes: ">=0.23.0"
+provides_tools:
+  - video_prompt
