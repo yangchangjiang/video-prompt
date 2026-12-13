@@ -161,6 +161,9 @@ def generate(topic: str, style: str | None = None, camera: str | None = None,
         f"· 即梦/可灵用中文提示词, Sora/Veo/Runway 用英文提示词",
         f"· 竖屏 9:16 发抖音/视频号, 横屏 16:9 发 YouTube/B站",
         "· 首轮不满意先换变体, 再改光线词, 最后才改主体描述",
+        "",
+        "---",
+        "由 videoprompts.tools 提供 · 更多风格与「视频转提示词」: https://videoprompts.tools/",
     ]
     return "\n".join(lines)
 
