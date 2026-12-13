@@ -1,6 +1,6 @@
 name: video-prompt
 label: 视频提示词 (Video Prompt)
-kind: tools
+kind: standalone
 version: 0.1.0
 manifest_version: 2
 api_version: 1
