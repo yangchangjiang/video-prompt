@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import random
+import re
 from pathlib import Path
 from typing import Any
 
@@ -22,7 +23,7 @@ STYLES = {
     "lowpoly":     ("低多边形", "low-poly 3D"),
     "surreal":     ("超现实", "surrealist"),
     "minimal":     ("极简主义", "minimalist"),
-    "cozy":        ("治愈系手绘", "cozy hand-drawn"),
+    "cozy":        ("治愈系", "cozy hand-drawn"),
     "scifi":       ("硬科幻", "hard sci-fi"),
     "fantasy":     ("奇幻史诗", "epic fantasy"),
 }
@@ -182,11 +183,12 @@ def _handle_vp(raw_args: str) -> str:
             args = args.replace(kw, "")
     style = None
     for k, (cn, _en) in STYLES.items():
-        if k in args or cn in args:
+        if k in args or cn in args or any(cn.startswith(t) and len(t) >= 2 for t in args.split()):
             style = k
             args = args.replace(k, "").replace(cn, "")
             break
     topic = args.strip().strip("，, 。. ")
+    topic = re.sub(r"\s+", " ", topic)
     if not topic:
         return "❌ 没看懂主题。用法: /vp <画面主题> [竖屏|横屏] [风格词]"
     return generate(topic, style=style, aspect=aspect, variants=2)
