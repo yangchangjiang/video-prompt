@@ -168,6 +168,30 @@ def generate(topic: str, style: str | None = None, camera: str | None = None,
     return "\n".join(lines)
 
 
+def _handle_vp(raw_args: str) -> str:
+    """/vp 斜杠命令: 输入主题直接出提示词包, 不走模型判断。"""
+    args = raw_args.strip()
+    if not args:
+        return ("用法: /vp <画面主题> [竖屏|横屏] [风格词]\n"
+                "例: /vp 一只柯基在海边追浪花 竖屏 治愈系\n"
+                "风格词: 电影感/赛博朋克/日漫/水墨/纪录片/胶片/低多边形/超现实/极简/治愈系/科幻/奇幻")
+    aspect = "16:9"
+    for kw, val in (("竖屏", "9:16"), ("横屏", "16:9"), ("方形", "1:1"), ("小红书", "1:1")):
+        if kw in args:
+            aspect = val
+            args = args.replace(kw, "")
+    style = None
+    for k, (cn, _en) in STYLES.items():
+        if k in args or cn in args:
+            style = k
+            args = args.replace(k, "").replace(cn, "")
+            break
+    topic = args.strip().strip("，, 。. ")
+    if not topic:
+        return "❌ 没看懂主题。用法: /vp <画面主题> [竖屏|横屏] [风格词]"
+    return generate(topic, style=style, aspect=aspect, variants=2)
+
+
 def register(ctx: Any) -> None:
     def video_prompt(args: dict, **_kw) -> str:
         return generate(
@@ -178,6 +202,8 @@ def register(ctx: Any) -> None:
         )
 
     ctx.register_tool(name="video_prompt", toolset=TOOLSET, schema=SCHEMA, handler=video_prompt)
+    ctx.register_command("vp", lambda raw: _handle_vp(raw),
+                         description="生成视频提示词包(中英双语+负向词+变体): /vp 主题 [竖屏|横屏] [风格词]")
 
     skills_dir = Path(__file__).parent / "skills"
     for child in sorted(skills_dir.iterdir()):
